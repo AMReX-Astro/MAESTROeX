@@ -1114,26 +1114,28 @@ void Maestro::AdvanceTimeStep(bool is_initIter) {
     ndproj_time_start = ParallelDescriptor::second();
 
     // Project the new velocity field
+    Vector<MultiFab> rhcc_for_nodalproj_init;
     if (is_initIter) {
         proj_type = pressure_iters_comp;
 
-        // rhcc_for_nodalproj needs to contain
+        // rhcc_for_nodalproj_init needs to contain
         // (beta0^nph S^1 - beta0^n S^0 ) / dt
+        // Preserve rhcc_for_nodalproj (= beta0^n S^0) for subsequent
+        // initial pressure iterations.
 
-        Vector<MultiFab> rhcc_for_nodalproj_old(finest_level + 1);
+        rhcc_for_nodalproj_init.resize(finest_level + 1);
         for (int lev = 0; lev <= finest_level; ++lev) {
-            rhcc_for_nodalproj_old[lev].define(grids[lev], dmap[lev], 1, 1);
-            MultiFab::Copy(rhcc_for_nodalproj_old[lev], rhcc_for_nodalproj[lev],
-                           0, 0, 1, 1);
+            rhcc_for_nodalproj_init[lev].define(grids[lev], dmap[lev], 1, 1);
+            rhcc_for_nodalproj_init[lev].setVal(0.);
         }
 
-        MakeRHCCforNodalProj(rhcc_for_nodalproj, S_cc_new, Sbar, beta0_nph,
+        MakeRHCCforNodalProj(rhcc_for_nodalproj_init, S_cc_new, Sbar, beta0_nph,
                              delta_gamma1_term);
 
         for (int lev = 0; lev <= finest_level; ++lev) {
-            MultiFab::Subtract(rhcc_for_nodalproj[lev],
-                               rhcc_for_nodalproj_old[lev], 0, 0, 1, 1);
-            rhcc_for_nodalproj[lev].mult(1. / dt, 0, 1, 1);
+            MultiFab::Subtract(rhcc_for_nodalproj_init[lev],
+                               rhcc_for_nodalproj[lev], 0, 0, 1, 1);
+            rhcc_for_nodalproj_init[lev].mult(1. / dt, 0, 1, 1);
         }
 
     } else {
@@ -1161,7 +1163,8 @@ void Maestro::AdvanceTimeStep(bool is_initIter) {
     }
 
     // call nodal projection
-    NodalProj(proj_type, rhcc_for_nodalproj);
+    NodalProj(proj_type,
+              is_initIter ? rhcc_for_nodalproj_init : rhcc_for_nodalproj);
 
     beta0_nm1.copy(0.5 * (beta0_old + beta0_new));
 
