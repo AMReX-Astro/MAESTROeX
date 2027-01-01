@@ -896,26 +896,28 @@ void Maestro::AdvanceTimeStepAverage(bool is_initIter) {
     int proj_type;
 
     // Project the new velocity field
+    Vector<MultiFab> rhcc_for_nodalproj_init;
     if (is_initIter) {
         proj_type = pressure_iters_comp;
 
-        // rhcc_for_nodalproj needs to contain
+        // rhcc_for_nodalproj_init needs to contain
         // (beta0^nph S^1 - beta0^n S^0 ) / dt
+        // Preserve rhcc_for_nodalproj (= beta0^n S^0) for subsequent
+        // initial pressure iterations.
 
-        Vector<MultiFab> rhcc_for_nodalproj_old(finest_level + 1);
+        rhcc_for_nodalproj_init.resize(finest_level + 1);
         for (int lev = 0; lev <= finest_level; ++lev) {
-            rhcc_for_nodalproj_old[lev].define(grids[lev], dmap[lev], 1, 1);
-            MultiFab::Copy(rhcc_for_nodalproj_old[lev], rhcc_for_nodalproj[lev],
-                           0, 0, 1, 1);
+            rhcc_for_nodalproj_init[lev].define(grids[lev], dmap[lev], 1, 1);
+            rhcc_for_nodalproj_init[lev].setVal(0.);
         }
 
-        MakeRHCCforNodalProj(rhcc_for_nodalproj, S_cc_new, Sbar, beta0_nph,
+        MakeRHCCforNodalProj(rhcc_for_nodalproj_init, S_cc_new, Sbar, beta0_nph,
                              delta_gamma1_term);
 
         for (int lev = 0; lev <= finest_level; ++lev) {
-            MultiFab::Subtract(rhcc_for_nodalproj[lev],
-                               rhcc_for_nodalproj_old[lev], 0, 0, 1, 1);
-            rhcc_for_nodalproj[lev].mult(1. / dt, 0, 1, 1);
+            MultiFab::Subtract(rhcc_for_nodalproj_init[lev],
+                               rhcc_for_nodalproj[lev], 0, 0, 1, 1);
+            rhcc_for_nodalproj_init[lev].mult(1. / dt, 0, 1, 1);
         }
     } else {
         proj_type = regular_timestep_comp;
@@ -945,7 +947,8 @@ void Maestro::AdvanceTimeStepAverage(bool is_initIter) {
     const Real start_total_nodalproj = ParallelDescriptor::second();
 
     // call nodal projection
-    NodalProj(proj_type, rhcc_for_nodalproj);
+    NodalProj(proj_type,
+              is_initIter ? rhcc_for_nodalproj_init : rhcc_for_nodalproj);
 
     // wallclock time
     Real end_total_nodalproj =
@@ -954,12 +957,20 @@ void Maestro::AdvanceTimeStepAverage(bool is_initIter) {
                                       ParallelDescriptor::IOProcessorNumber());
 
     if (evolve_base_state) {
-        // add w0 back to unew
+        // add w0 back to unew (and uold during initial pressure iterations)
         for (int lev = 0; lev <= finest_level; ++lev) {
             MultiFab::Add(unew[lev], w0_cart[lev], 0, 0, AMREX_SPACEDIM, 0);
+            if (is_initIter) {
+                MultiFab::Add(uold[lev], w0_cart[lev], 0, 0, AMREX_SPACEDIM, 0);
+            }
         }
         AverageDown(unew, 0, AMREX_SPACEDIM);
         FillPatch(t_new, unew, unew, unew, 0, 0, AMREX_SPACEDIM, 0, bcs_u, 1);
+        if (is_initIter) {
+            AverageDown(uold, 0, AMREX_SPACEDIM);
+            FillPatch(t_old, uold, uold, uold, 0, 0, AMREX_SPACEDIM, 0, bcs_u,
+                      1);
+        }
     }
 
     beta0_nm1.copy(0.5 * (beta0_old + beta0_new));
