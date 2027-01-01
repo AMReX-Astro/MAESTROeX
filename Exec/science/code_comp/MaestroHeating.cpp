@@ -34,7 +34,8 @@ void Maestro::MakeHeating(Vector<MultiFab>& rho_Hext,
                 if (z < 1.125 * 4.e8) {
                     Real fheat = std::sin(8.0 * M_PI * (z / 4.e8 - 1.0));
 
-                    rho_Hext_arr(i, j, k) = heating_factor * fheat;
+                    rho_Hext_arr(i, j, k) =
+                        problem_rp::heating_factor() * fheat;
                 }
             });
         }

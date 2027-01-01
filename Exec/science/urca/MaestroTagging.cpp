@@ -2,7 +2,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::RetagArray(const Box& bx, const int lev) {
 
@@ -45,9 +44,9 @@ void Maestro::StateError(TagBoxArray& tags, const MultiFab& state_mf,
 
     // Tag on regions of high density
     ParallelFor(tilebox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
-        if ((lev == 0 && state(i, j, k, Rho) >= tag_density_1) ||
-            (lev == 1 && state(i, j, k, Rho) >= tag_density_2) ||
-            (lev == 2 && state(i, j, k, Rho) >= tag_density_3)) {
+        if ((lev == 0 && state(i, j, k, Rho) >= problem_rp::tag_density_1()) ||
+            (lev == 1 && state(i, j, k, Rho) >= problem_rp::tag_density_2()) ||
+            (lev == 2 && state(i, j, k, Rho) >= problem_rp::tag_density_3())) {
             tag(i, j, k) = TagBox::SET;
         }
     });

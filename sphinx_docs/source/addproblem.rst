@@ -143,32 +143,23 @@ Defining Runtime Parameters
 The runtime parameters for the core MAESTROeX algorithm are listed in
 ``_cpp_parameters`` file in ``MAESTROeX/Source/param/`` folder.
 That file is parsed at compile-time by the ``parse_maestro_params.py``
-script (along with any problem-specific parameters) in the same folder.
-The script outputs the ``extern.F90``source file.
-Each line in the ``_cpp_parameters`` file has the form::
+script in the same folder. Each line has the form::
 
-  *parameter*    *data-type*    *value*    *need in Fortran?*
+  name    type    default    ifdef
 
-where *parameter* is the name of the runtime parameter, *data-type* is
-one of {string, Real, int, bool}, the *value* specifies the default
-value for the runtime parameter.  A fourth column, *need in Fortran?*,
-is no longer used.  Comments are indicated by a ‘#’ character and are
-used to produce documentation about the available runtime parameters.
+The type is one of ``string``, ``Real``, ``int``, or ``bool``. The
+optional fourth column names a preprocessor symbol that must be
+defined to include the parameter. Comments start with ``#``.
 For the documentation, runtime parameters are grouped together in the
 ``_cpp_parameters`` file into categories. The category headings are
 defined by comments in the ``_cpp_parameters`` file and any comments
 following that heading are placed into that category.
 
-At runtime, the default values for the parameters can be overridden
-either through the inputs file (by adding a line of the form:
-``parameter = value``) or through a command-line argument (taking the
-form: ``-parameter value``). The probin_module makes the
-values of the runtime parameters available to the various functions
-in the code (see § :ref:`sec:runtime_parameters`).
-
-Problem-specific runtime parameters should be defined in the
-problem-directory in a file called ``_parameters``. This file will
-be automatically found at compile time.
+Override defaults in the inputs file or on the command line with
+``maestro.name=value``. Define problem-specific parameters in the
+problem directory's ``_parameters`` file under ``@namespace: problem``.
+Use ``problem.name=value`` for input and ``problem_rp::name()`` in C++.
+See :ref:`sec:runtime_parameters` for details.
 
 .. _sec:initial_models:
 

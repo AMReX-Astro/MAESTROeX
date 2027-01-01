@@ -14,16 +14,21 @@ class. For MAESTROeX-specific parameters, we list the runtime
 parameters in a file ``Source/param/_cpp_parameters`` and generate the
 C++ code and headers automatically at compilation time.
 
-The behavior of the network, EOS, and other microphysics routines are
-controlled by a different set of runtime parameters. These parameters are defined
-in plain-text files ``_parameters`` located in the different
-directories that hold the microphysics code. At compile time, a
-script in the AMReX build system, ``findparams.py``, locates all
-of the ``_parameters`` files that are needed for the given choice
-of network, integrator, and EOS, and assembles all of the runtime
-parameters into a module named ``extern_probin_module`` (using the
-``write_probin.py`` script). The parameters are set in the ``&probin`` namelist
-in the problem inputs file.
+Microphysics and problem-specific parameters are defined in
+``_parameters`` files. The build collects these files from the selected
+physics packages and the problem directory. Microphysics's
+``write_probin.py`` generates ``extern_parameters.H`` and
+``extern_parameters.cpp``. At startup, ``init_extern_parameters()``
+reads the values using AMReX ``ParmParse``.
+
+For example, the urca problem defines ``velpert_scale`` under
+``@namespace: problem``. Set ``problem.velpert_scale = 1.e7`` in the
+inputs file and read it with ``problem_rp::velpert_scale()`` in C++.
+Numeric getters work on the host and in GPU kernels. To change the
+value between kernel launches, call
+``problem_rp::set_velpert_scale(value)`` on the host. String parameters
+are host-only. Use the qualified name so the build can check for
+missing parentheses.
 
 C++ parameter format
 --------------------

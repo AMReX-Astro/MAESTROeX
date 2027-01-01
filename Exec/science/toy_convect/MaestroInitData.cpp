@@ -1,7 +1,6 @@
 
 #include <Maestro.H>
 using namespace amrex;
-using namespace problem_rp;
 
 // initializes data on a specific level
 void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
@@ -9,7 +8,7 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
     // timer for profiling
     BL_PROFILE_VAR("Maestro::InitLevelData()", InitLevelData);
 
-    if (AMREX_SPACEDIM != 2 && apply_vel_field) {
+    if (AMREX_SPACEDIM != 2 && problem_rp::apply_vel_field()) {
         Abort("Error: apply_vel_field only supported for 2d.");
     }
 
@@ -19,11 +18,11 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
     const auto prob_hi = geom[lev].ProbHiArray();
     const auto dx = geom[lev].CellSizeArray();
 
-    const auto offset = (prob_hi[0] - prob_lo[0]) / num_vortices;
+    const auto offset = (prob_hi[0] - prob_lo[0]) / problem_rp::num_vortices();
 
     // vortex x-coords
-    RealVector vortices_xloc(num_vortices);
-    for (auto i = 0; i < num_vortices; ++i) {
+    RealVector vortices_xloc(problem_rp::num_vortices());
+    for (auto i = 0; i < problem_rp::num_vortices(); ++i) {
         vortices_xloc[i] = (Real(i) + 0.5) * offset + prob_lo[0];
     }
 
@@ -33,11 +32,11 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
                     vel(i, j, k, n) = 0.0;
                 });
 
-    if (apply_vel_field) {
-        const auto velpert_height = velpert_height_loc;
-        const auto num_vortices_loc = num_vortices;
-        const auto velpert_scale_loc = velpert_scale;
-        const auto velpert_amplitude_loc = velpert_amplitude;
+    if (problem_rp::apply_vel_field()) {
+        const auto velpert_height = problem_rp::velpert_height_loc();
+        const auto num_vortices_loc = problem_rp::num_vortices();
+        const auto velpert_scale_loc = problem_rp::velpert_scale();
+        const auto velpert_amplitude_loc = problem_rp::velpert_amplitude();
 
         const Real* vortices_xloc_p = vortices_xloc.dataPtr();
 

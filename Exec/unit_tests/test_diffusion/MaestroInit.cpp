@@ -3,7 +3,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::Init() {
     // timer for profiling
@@ -94,10 +93,10 @@ void Maestro::MakeNewLevelFromScratch(int lev, Real time, const BoxArray& ba,
     const int max_lev = base_geom.max_radial_level + 1;
     const auto nrf = base_geom.nr_fine;
 
-    const auto peak_h_loc = peak_h;
-    const auto ambient_h_loc = ambient_h;
-    const auto diff_coeff = diffusion_coefficient;
-    const auto t0_loc = t0;
+    const auto peak_h_loc = problem_rp::peak_h();
+    const auto ambient_h_loc = problem_rp::ambient_h();
+    const auto diff_coeff = problem_rp::diffusion_coefficient();
+    const auto t0_loc = problem_rp::t0();
 
     // convergence parameters
     const auto max_iter = 50;

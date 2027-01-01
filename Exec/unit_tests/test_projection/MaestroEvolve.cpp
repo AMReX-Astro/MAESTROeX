@@ -25,7 +25,7 @@ void Maestro::Evolve() {
     Vector<std::array<MultiFab, AMREX_SPACEDIM> > gphi_mac(finest_level + 1);
     Vector<MultiFab> utemp(finest_level + 1);
 
-    if (project_type == 1) {
+    if (problem_rp::project_type() == 1) {
         // HG projection.  Velocities are cell-centered
         for (int lev = 0; lev <= finest_level; ++lev) {
             umid[lev].define(grids[lev], dmap[lev], AMREX_SPACEDIM, ng_s);
@@ -83,7 +83,7 @@ void Maestro::Evolve() {
 
     Print() << "...initialize velocity field" << std::endl;
 
-    if (project_type == 1) {
+    if (problem_rp::project_type() == 1) {
         for (int lev = 0; lev <= finest_level; ++lev) {
             MultiFab& vel = uold[lev];
             const Real* dx = geom[lev].CellSize();
@@ -237,7 +237,7 @@ void Maestro::Evolve() {
 
     BaseState<Real> dummy;
 
-    if (project_type == 1) {
+    if (problem_rp::project_type() == 1) {
         // write uold
         WritePlotFile(0, t_new, dt, dummy, dummy, dummy, dummy, uold, uold,
                       uold);
@@ -299,7 +299,7 @@ void Maestro::Evolve() {
 
     Print() << "...pollute velocity field" << std::endl;
 
-    if (project_type == 1) {
+    if (problem_rp::project_type() == 1) {
         // add_grad_scalar
 
         for (int lev = 0; lev <= finest_level; ++lev) {
@@ -317,15 +317,15 @@ void Maestro::Evolve() {
                 const Box& tilebox = mfi.tilebox();
                 const Box& gbox = amrex::grow(tilebox, 1);
 
-                if (   phys_bc[0] == amrex::PhysBCType::slipwall
-                    && phys_bc[1] == amrex::PhysBCType::slipwall
+                if (   phys_bc.lo(0) == amrex::PhysBCType::slipwall
+                    && phys_bc.lo(1) == amrex::PhysBCType::slipwall
 #if AMREX_SPACEDIM == 3
-                    && phys_bc[2] == amrex::PhysBCType::slipwall
+                    && phys_bc.lo(2) == amrex::PhysBCType::slipwall
 #endif
-                    && phys_bc[AMREX_SPACEDIM] == amrex::PhysBCType::slipwall
-                    && phys_bc[AMREX_SPACEDIM+1] == amrex::PhysBCType::slipwall
+                    && phys_bc.hi(0) == amrex::PhysBCType::slipwall
+                    && phys_bc.hi(1) == amrex::PhysBCType::slipwall
 #if AMREX_SPACEDIM == 3
-                    && phys_bc[AMREX_SPACEDIM+2] == amrex::PhysBCType::slipwall
+                    && phys_bc.hi(2) == amrex::PhysBCType::slipwall
 #endif
                     ) {
 
@@ -359,15 +359,15 @@ void Maestro::Evolve() {
 
                         });
 
-                } else if (    phys_bc[0] == amrex::PhysBCType::interior
-                            && phys_bc[1] == amrex::PhysBCType::interior
+                } else if (    phys_bc.lo(0) == amrex::PhysBCType::interior
+                            && phys_bc.lo(1) == amrex::PhysBCType::interior
 #if AMREX_SPACEDIM == 3
-                            && phys_bc[2] == amrex::PhysBCType::interior
+                            && phys_bc.lo(2) == amrex::PhysBCType::interior
 #endif
-                            && phys_bc[AMREX_SPACEDIM] == amrex::PhysBCType::interior
-                            && phys_bc[AMREX_SPACEDIM+1] == amrex::PhysBCType::interior
+                            && phys_bc.hi(0) == amrex::PhysBCType::interior
+                            && phys_bc.hi(1) == amrex::PhysBCType::interior
 #if AMREX_SPACEDIM == 3
-                            && phys_bc[AMREX_SPACEDIM+2] == amrex::PhysBCType::interior
+                            && phys_bc.hi(2) == amrex::PhysBCType::interior
 #endif
                 ) {
 
@@ -476,15 +476,15 @@ void Maestro::Evolve() {
                 const Box& tilebox = mfi.tilebox();
                 const Box& gbox = amrex::grow(tilebox, 1);
 
-                if (   phys_bc[0] == amrex::PhysBCType::slipwall
-                    && phys_bc[1] == amrex::PhysBCType::slipwall
+                if (   phys_bc.lo(0) == amrex::PhysBCType::slipwall
+                    && phys_bc.lo(1) == amrex::PhysBCType::slipwall
 #if AMREX_SPACEDIM == 3
-                    && phys_bc[2] == amrex::PhysBCType::slipwall
+                    && phys_bc.lo(2) == amrex::PhysBCType::slipwall
 #endif
-                    && phys_bc[AMREX_SPACEDIM] == amrex::PhysBCType::slipwall
-                    && phys_bc[AMREX_SPACEDIM+1] == amrex::PhysBCType::slipwall
+                    && phys_bc.hi(0) == amrex::PhysBCType::slipwall
+                    && phys_bc.hi(1) == amrex::PhysBCType::slipwall
 #if AMREX_SPACEDIM == 3
-                    && phys_bc[AMREX_SPACEDIM+2] == amrex::PhysBCType::slipwall
+                    && phys_bc.hi(2) == amrex::PhysBCType::slipwall
 #endif
                     ) {
 
@@ -561,15 +561,15 @@ void Maestro::Evolve() {
                     });
 #endif
 
-                } else if (    phys_bc[0] == amrex::PhysBCType::interior
-                            && phys_bc[1] == amrex::PhysBCType::interior
+                } else if (    phys_bc.lo(0) == amrex::PhysBCType::interior
+                            && phys_bc.lo(1) == amrex::PhysBCType::interior
 #if AMREX_SPACEDIM == 3
-                            && phys_bc[2] == amrex::PhysBCType::interior
+                            && phys_bc.lo(2) == amrex::PhysBCType::interior
 #endif
-                            && phys_bc[AMREX_SPACEDIM] == amrex::PhysBCType::interior
-                            && phys_bc[AMREX_SPACEDIM+1] == amrex::PhysBCType::interior
+                            && phys_bc.hi(0) == amrex::PhysBCType::interior
+                            && phys_bc.hi(1) == amrex::PhysBCType::interior
 #if AMREX_SPACEDIM == 3
-                            && phys_bc[AMREX_SPACEDIM+2] == amrex::PhysBCType::interior
+                            && phys_bc.hi(2) == amrex::PhysBCType::interior
 #endif
                 ) {
 
@@ -625,11 +625,11 @@ void Maestro::Evolve() {
                         umac_arr(i,j,k) += gphix_arr(i,j,k);
 
                         // impose BCs
-                        if (phys_bc[0] == amrex::PhysBCType::slipwall && i == lo[0]) {
+                        if (phys_bc.lo(0) == amrex::PhysBCType::slipwall && i == lo[0]) {
                             umac_arr(i,j,k) = 0.0_rt;
                         }
 
-                        if (phys_bc[AMREX_SPACEDIM] == amrex::PhysBCType::slipwall && i == hi[0]+1) {
+                        if (phys_bc.hi(0) == amrex::PhysBCType::slipwall && i == hi[0]+1) {
                             umac_arr(i,j,k) = 0.0_rt;
                         }
 
@@ -648,11 +648,11 @@ void Maestro::Evolve() {
                         vmac_arr(i,j,k) += gphiy_arr(i,j,k);
 
                         // impose BCs
-                        if (phys_bc[1] == amrex::PhysBCType::slipwall && j == lo[1]) {
+                        if (phys_bc.lo(1) == amrex::PhysBCType::slipwall && j == lo[1]) {
                             vmac_arr(i,j,k) = 0.0_rt;
                         }
 
-                        if (phys_bc[AMREX_SPACEDIM+1] == amrex::PhysBCType::slipwall && j == hi[1]+1) {
+                        if (phys_bc.hi(1) == amrex::PhysBCType::slipwall && j == hi[1]+1) {
                             vmac_arr(i,j,k) = 0.0_rt;
                         }
 
@@ -673,11 +673,11 @@ void Maestro::Evolve() {
                         wmac_arr(i,j,k) += gphiz_arr(i,j,k);
 
                         // impose BCs
-                        if (phys_bc[2] == amrex::PhysBCType::slipwall && k == lo[2]) {
+                        if (phys_bc.lo(2) == amrex::PhysBCType::slipwall && k == lo[2]) {
                             wmac_arr(i,j,k) = 0.0_rt;
                         }
 
-                        if (phys_bc[AMREX_SPACEDIM+2] == amrex::PhysBCType::slipwall && k == hi[2]+1) {
+                        if (phys_bc.hi(2) == amrex::PhysBCType::slipwall && k == hi[2]+1) {
                             wmac_arr(i,j,k) = 0.0_rt;
                         }
 
@@ -796,7 +796,7 @@ void Maestro::Evolve() {
 
     Print() << "...projection" << std::endl;
 
-    if (project_type == 1) {
+    if (problem_rp::project_type() == 1) {
         // hgprojection -- here pi is nodal and u is cell-centered
 
         for (int lev = 0; lev <= finest_level; ++lev) {

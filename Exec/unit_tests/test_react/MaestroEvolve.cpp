@@ -3,7 +3,6 @@
 #include <extern_parameters.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 // advance solution to final time
 void Maestro::Evolve() {
@@ -71,8 +70,8 @@ void Maestro::Evolve() {
     // Explore orders of magnitude of the time domain using user inputs.
     do_burning = dbo;
     do_heating = dho;
-    dt = min_time_step;
-    for (auto i = 0; i < react_its; ++i) {
+    dt = problem_rp::min_time_step();
+    for (auto i = 0; i < problem_rp::react_its(); ++i) {
         React(sold, snew, rho_Hext, rho_omegadot, rho_Hnuc, p0_old, dt, t_old);
         WritePlotFile(i, t_new, dt, dummy, dummy, dummy, dummy, rho_omegadot,
                       rho_Hnuc, rho_Hext);

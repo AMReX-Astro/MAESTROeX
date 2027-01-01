@@ -1,7 +1,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
                             BaseState<Real>& p0_s, const int lev) {
@@ -37,7 +36,7 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
     Print() << " " << std::endl;
 
     // Check min density
-    const Real min_dens = rho_base;
+    const Real min_dens = problem_rp::rho_base();
 
     if (min_dens < small_dens) {
         Print() << " " << std::endl;
@@ -88,8 +87,8 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
         Real rloc = (Real(r) + 0.5) * base_geom.dr(n);
 
         // Init density, pressure, and temp
-        Real d_ambient = rho_base;
-        Real p_ambient = p_base;
+        Real d_ambient = problem_rp::rho_base();
+        Real p_ambient = problem_rp::p_base();
         Real t_ambient = t_guess;
         RealVector xn_ambient(NumSpec);
 
@@ -126,7 +125,7 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
         for (auto comp = 0; comp < NumSpec; ++comp) {
             s0_init_arr(n, r, FirstSpec + comp) = d_ambient * xn_ambient[comp];
         }
-        p0_init_arr(n, r) = p_base;
+        p0_init_arr(n, r) = problem_rp::p_base();
         s0_init_arr(lev, r, Temp) = eos_state.T;
     }
 

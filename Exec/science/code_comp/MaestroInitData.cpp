@@ -1,7 +1,6 @@
 
 #include <Maestro.H>
 using namespace amrex;
-using namespace problem_rp;
 
 // initializes data on a specific level
 void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
@@ -22,7 +21,7 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
     const auto prob_hi = geom[lev].ProbHiArray();
     const auto dx = geom[lev].CellSizeArray();
 
-    const auto rho0_loc = rho_0;
+    const auto rho0_loc = problem_rp::rho_0();
 
     const auto s0_arr = s0_init.const_array();
     const auto p0_arr = p0_init.const_array();

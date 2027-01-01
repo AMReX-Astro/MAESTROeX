@@ -4,7 +4,6 @@
 #include <extern_parameters.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::Init() {
     // timer for profiling
@@ -24,7 +23,7 @@ void Maestro::Init() {
 
     // compute initial time step
     // FirstDt();
-    dt = min_time_step;
+    dt = problem_rp::min_time_step();
 
     if (stop_time >= 0. && t_old + dt > stop_time) {
         dt = amrex::min(dt, stop_time - t_old);
@@ -100,26 +99,27 @@ void Maestro::MakeNewLevelFromScratch(int lev, Real time, const BoxArray& ba,
     const auto xn_hi = dom_hi[2] - dom_lo[2];
 
     const auto dlogrho =
-        (std::log10(dens_max / dens_min)) / (dom_hi[0] - dom_lo[0]);
+        (std::log10(problem_rp::dens_max() / problem_rp::dens_min())) /
+        (dom_hi[0] - dom_lo[0]);
     const auto dlogT =
-        (std::log10(temp_max / temp_min)) / (dom_hi[1] - dom_lo[1]);
+        (std::log10(problem_rp::temp_max() / problem_rp::temp_min())) /
+        (dom_hi[1] - dom_lo[1]);
 
-    const auto temp_min_l = temp_min;
-    const auto dens_min_l = dens_min;
+    const auto temp_min_l = problem_rp::temp_min();
+    const auto dens_min_l = problem_rp::dens_min();
 
     //read in composition
     Array2D<Real, 0, N_XN_ZONES, 0, NumSpec> xn_zone;
-    if (xin_file == "uniform"){
+    if (problem_rp::xin_file() == "uniform") {
         for (auto k = 0; k < xn_hi; ++k){
             for (auto comp = 0; comp < NumSpec; ++comp) {
                 xn_zone(k, comp) = 1./NumSpec;
             }
         }
-    }
-    else {
+    } else {
         // open the file
-        std::ifstream xn_file_s(xin_file);
-        Print() << " xin file = " << xin_file << std::endl;
+        std::ifstream xn_file_s(problem_rp::xin_file());
+        Print() << " xin file = " << problem_rp::xin_file() << std::endl;
 
         if (!xn_file_s.is_open()) {
             Abort("Could not open xin file!");

@@ -1,7 +1,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
                             BaseState<Real>& p0_s, const int lev) {
@@ -33,7 +32,7 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
             << anelastic_cutoff_density << std::endl;
     Print() << " " << std::endl;
 
-    if (do_stratified) {
+    if (problem_rp::do_stratified()) {
         // use the EOS to make the state consistent
         Real dens_zone = 1.e-3;
         Real pres_zone = 1.e6;
@@ -58,7 +57,7 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
         for (auto r = 0; r < base_geom.nr(n); ++r) {
             Real z = (Real(r) + 0.5) * base_geom.dr(n);
 
-            if (do_isentropic) {
+            if (problem_rp::do_isentropic()) {
                 dens_zone = 1.e-3 * pow(grav_const * 1.e-3 * (eos_gamma - 1.0) *
                                                 z / (eos_gamma * 1.e6) +
                                             1.0,

@@ -1,7 +1,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
                             BaseState<Real>& p0_s, const int lev) {
@@ -34,7 +33,7 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
             << anelastic_cutoff_density << std::endl;
     Print() << " " << std::endl;
 
-    const Real min_dens = amrex::min(rho_1, rho_2);
+    const Real min_dens = amrex::min(problem_rp::rho_1(), problem_rp::rho_2());
 
     if (anelastic_cutoff_density > min_dens || base_cutoff_density > min_dens) {
         Abort(
@@ -55,14 +54,15 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
 
     // p0_light is the pressure at the base of the light fluid (lower
     // half of the domain)
-    Real p0_light = p0_base;
+    Real p0_light = problem_rp::p0_base();
 
     // p0heavy is the pressure at the base of the heavy fluid (top half
     // of the domain).  To find this, we integrate dp/dr = rho g from the
     // bottom of the domain (p = p0light) to the interface (y = rmid).  The
     // density is constant in that region, rho = rho_1
-    Real p0_heavy = p0_base + rho_1 * grav_const *
-                                  (rmid - geom[lev].ProbLo(AMREX_SPACEDIM - 1));
+    Real p0_heavy = problem_rp::p0_base() +
+                    problem_rp::rho_1() * grav_const *
+                        (rmid - geom[lev].ProbLo(AMREX_SPACEDIM - 1));
 
     // set the compositions
     const int ia = network_spec_index("A");
@@ -92,17 +92,18 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
 
         if (rloc > rmid) {
             // top half -- heavy fluid
-            d_ambient = rho_2;
-            p_ambient = p0_heavy + rho_2 * grav_const * (rloc - rmid);
+            d_ambient = problem_rp::rho_2();
+            p_ambient =
+                p0_heavy + problem_rp::rho_2() * grav_const * (rloc - rmid);
             t_ambient = t_guess;
             for (auto comp = 0; comp < NumSpec; ++comp) {
                 xn_ambient[comp] = xn_heavy[comp];
             }
         } else {
             // lower half -- light fluid
-            d_ambient = rho_1;
+            d_ambient = problem_rp::rho_1();
             p_ambient =
-                p0_light + rho_1 * grav_const *
+                p0_light + problem_rp::rho_1() * grav_const *
                                (rloc - geom[lev].ProbLo(AMREX_SPACEDIM - 1));
             t_ambient = t_guess;
             for (auto comp = 0; comp < NumSpec; ++comp) {

@@ -1,7 +1,6 @@
 
 #include <Maestro.H>
 using namespace amrex;
-using namespace problem_rp;
 
 // prototype for perturbation function to be called on the
 // device (if USE_CUDA=TRUE)
@@ -51,9 +50,9 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
         const auto prob_hi = geom[lev].ProbHiArray();
         const auto dx = geom[lev].CellSizeArray();
 
-        const auto y_pert_center_loc = y_pert_center;
-        const auto pert_width_loc = pert_width;
-        const auto single_loc = single;
+        const auto y_pert_center_loc = problem_rp::y_pert_center();
+        const auto pert_width_loc = problem_rp::pert_width();
+        const auto single_loc = problem_rp::single();
 
         ParallelFor(tileBox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
             int r = AMREX_SPACEDIM == 2 ? j : k;
@@ -122,15 +121,15 @@ void Perturb(const Real p0, const Real* s0, Real* perturbations,
             std::sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2)) / pert_width;
 
         if (r1 < 2.0) {
-            eos_state.rho =
-                s0[Rho] * (1.0 - (pert_factor * (1.0 + std::tanh(2.0 - r1))));
+            eos_state.rho = s0[Rho] * (1.0 - (problem_rp::pert_factor() *
+                                              (1.0 + std::tanh(2.0 - r1))));
             for (auto comp = 0; comp < NumSpec; ++comp) {
                 eos_state.xn[comp] = 0.0;
             }
             eos_state.xn[1] = 1.0;
         } else if (r2 < 2.0) {
-            eos_state.rho =
-                s0[Rho] * (1.0 - (pert_factor * (1.0 + std::tanh(2.0 - r2))));
+            eos_state.rho = s0[Rho] * (1.0 - (problem_rp::pert_factor() *
+                                              (1.0 + std::tanh(2.0 - r2))));
             for (auto comp = 0; comp < NumSpec; ++comp) {
                 eos_state.xn[comp] = 0.0;
             }
@@ -150,8 +149,8 @@ void Perturb(const Real p0, const Real* s0, Real* perturbations,
             std::sqrt((x - x1) * (x - x1) + (y - y1) * (y - y1)) / pert_width;
 
         if (r1 < 2.0) {
-            eos_state.rho =
-                s0[Rho] * (1.0 - (pert_factor * (1.0 + std::tanh(2.0 - r1))));
+            eos_state.rho = s0[Rho] * (1.0 - (problem_rp::pert_factor() *
+                                              (1.0 + std::tanh(2.0 - r1))));
             for (auto comp = 0; comp < NumSpec; ++comp) {
                 eos_state.xn[comp] = 0.0;
             }

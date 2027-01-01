@@ -49,7 +49,7 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
             fg = 0.5 * (1.0 - sin(16.0 * M_PI * (y / 4.e8 - 2.96875)));
         }
 
-        return fg * g0 / pow(y / 4.e8, 1.25);
+        return fg * problem_rp::g0() / pow(y / 4.e8, 1.25);
     };
 
     auto dUdy = [this, &fv, &set_species, &grav_zone](Real y, RealVector U) {
@@ -65,7 +65,7 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
         eos(eos_input_rp, eos_state);
 
         Real gamma0 = eos_state.gam1;
-        Real gamma = gamma0 + fv(y) * (gamma1 - gamma0);
+        Real gamma = gamma0 + fv(y) * (problem_rp::gamma1() - gamma0);
 
         RealVector dU(2);
 
@@ -89,8 +89,8 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
     eos_t eos_state;
 
     // initialize U_old
-    U_old[0] = log(rho_0);
-    U_old[1] = log(p_0);
+    U_old[0] = log(problem_rp::rho_0());
+    U_old[1] = log(problem_rp::p_0());
 
     for (auto r = 0; r < base_geom.nr(n); ++r) {
         // height above the bottom of the domain

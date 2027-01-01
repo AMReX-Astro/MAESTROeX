@@ -5,7 +5,6 @@
 
 using namespace amrex;
 using namespace InletBCs;
-using namespace problem_rp;
 
 void Maestro::ScalarFill(const Array4<Real>& scal, const Box& bx,
                          const Box& domainBox, const Real* dx, const BCRec bcs,
@@ -50,7 +49,6 @@ void Maestro::FillExtBC(const Array4<Real>& q, const Box& bx,
     const Real INLET_RHOH_l = INLET_RHOH;
     const Real INLET_TEMP_l = INLET_TEMP;
     const Real INLET_CS_l = INLET_CS;
-    // const Real inlet_mach = inlet_mach;
 
     const Real A = 4.5e-2;
     const Real B = 1.e2;
@@ -101,7 +99,8 @@ void Maestro::FillExtBC(const Array4<Real>& q, const Box& bx,
                         Real x = (Real(i) + 0.5) * dx[0];
 
                         if (j < jmax) {
-                            q(i, j, k) = (inlet_mach / 1.e-1) * INLET_CS_l *
+                            q(i, j, k) = (problem_rp::inlet_mach() / 1.e-1) *
+                                         INLET_CS_l *
                                          (1.e-2 + A * (tanh(B * (x - 0.40)) +
                                                        tanh(B * (0.6 - x))));
                         }
@@ -111,9 +110,10 @@ void Maestro::FillExtBC(const Array4<Real>& q, const Box& bx,
                 if (comp == Rho) {
                     ParallelFor(bx, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
                         Real x = (Real(i) + 0.5) * dx[0];
-                        Real vy = (inlet_mach / 1.e-1) * INLET_CS_l *
-                                  (1.e-2 + A * (tanh(B * (x - 0.40)) +
-                                                tanh(B * (0.6 - x))));
+                        Real vy =
+                            (problem_rp::inlet_mach() / 1.e-1) * INLET_CS_l *
+                            (1.e-2 +
+                             A * (tanh(B * (x - 0.40)) + tanh(B * (0.6 - x))));
 
                         if (vy != 0.0) {
                             if (j < jmax) q(i, j, k) = INLET_RHO_l;
@@ -124,9 +124,10 @@ void Maestro::FillExtBC(const Array4<Real>& q, const Box& bx,
                 } else if (comp == RhoH) {
                     ParallelFor(bx, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
                         Real x = (Real(i) + 0.5) * dx[0];
-                        Real vy = (inlet_mach / 1.e-1) * INLET_CS_l *
-                                  (1.e-2 + A * (tanh(B * (x - 0.40)) +
-                                                tanh(B * (0.6 - x))));
+                        Real vy =
+                            (problem_rp::inlet_mach() / 1.e-1) * INLET_CS_l *
+                            (1.e-2 +
+                             A * (tanh(B * (x - 0.40)) + tanh(B * (0.6 - x))));
 
                         if (vy != 0) {
                             if (j < jmax) q(i, j, k) = INLET_RHOH_l;
@@ -137,9 +138,10 @@ void Maestro::FillExtBC(const Array4<Real>& q, const Box& bx,
                 } else if (comp == FirstSpec) {
                     ParallelFor(bx, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
                         Real x = (Real(i) + 0.5) * dx[0];
-                        Real vy = (inlet_mach / 1.e-1) * INLET_CS_l *
-                                  (1.e-2 + A * (tanh(B * (x - 0.40)) +
-                                                tanh(B * (0.6 - x))));
+                        Real vy =
+                            (problem_rp::inlet_mach() / 1.e-1) * INLET_CS_l *
+                            (1.e-2 +
+                             A * (tanh(B * (x - 0.40)) + tanh(B * (0.6 - x))));
 
                         if (vy != 0.0) {
                             if (j < jmax) q(i, j, k) = INLET_RHO_l;
@@ -150,9 +152,10 @@ void Maestro::FillExtBC(const Array4<Real>& q, const Box& bx,
                 } else if (comp == Temp) {
                     ParallelFor(bx, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
                         Real x = (Real(i) + 0.5) * dx[0];
-                        Real vy = (inlet_mach / 1.e-1) * INLET_CS_l *
-                                  (1.e-2 + A * (tanh(B * (x - 0.40)) +
-                                                tanh(B * (0.6 - x))));
+                        Real vy =
+                            (problem_rp::inlet_mach() / 1.e-1) * INLET_CS_l *
+                            (1.e-2 +
+                             A * (tanh(B * (x - 0.40)) + tanh(B * (0.6 - x))));
 
                         if (vy != 0.0) {
                             if (j < jmax) q(i, j, k) = INLET_TEMP_l;

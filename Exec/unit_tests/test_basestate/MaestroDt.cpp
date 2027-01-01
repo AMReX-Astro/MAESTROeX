@@ -119,7 +119,9 @@ void Maestro::EstDt() {
                     const Real maxw0 =
                         w0_mf[mfi].maxabs<RunOn::Device>(tileBox, 0);
 
-                    if (prob_type == 1 || prob_type == 3 || prob_type == 4) {
+                    if (problem_rp::prob_type() == 1 ||
+                        problem_rp::prob_type() == 3 ||
+                        problem_rp::prob_type() == 4) {
                         dr_fine_loc = (prob_hi - prob_lo) / base_geom.nr_fine;
                     } else {
                         // need to compute it this way to agree with how the initial model
@@ -274,7 +276,7 @@ void Maestro::FirstDt() {
 #pragma omp parallel reduction(min : dt_lev) reduction(max : umax_lev)
 #endif
         for (MFIter mfi(sold_mf); mfi.isValid(); ++mfi) {
-            Real dt_grid = problem_rp::initial_dt;
+            Real dt_grid = problem_rp::initial_dt();
             Real umax_grid = 0.;
 
             dt_lev = amrex::min(dt_lev, dt_grid);

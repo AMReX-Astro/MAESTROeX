@@ -1,7 +1,6 @@
 
 #include <Maestro.H>
 using namespace amrex;
-using namespace problem_rp;
 
 // initializes data on a specific level
 void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
@@ -26,8 +25,8 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
     const auto yshr1 = prob_lo[1] + 0.25 * (prob_hi[1] - prob_lo[1]);
     const auto yshr2 = prob_lo[1] + 0.75 * (prob_hi[1] - prob_lo[1]);
 
-    const auto yt_loc = yt;
-    const auto delx_loc = delx;
+    const auto yt_loc = problem_rp::yt();
+    const auto delx_loc = problem_rp::delx();
 
     const auto s0_arr = s0_init.const_array();
 

@@ -114,7 +114,7 @@ AMREX_INLINE void init_1d()
     int ihe4 = network_spec_index("helium-4");
     int io14 = network_spec_index("oxygen-14");
     int io15 = network_spec_index("oxygen-15");
-    int iash = network_spec_index(problem_rp::ash_name);
+    int iash = network_spec_index(problem_rp::ash_name());
 
     Real xn[NumSpec] = {0.0_rt};
 
@@ -129,9 +129,9 @@ AMREX_INLINE void init_1d()
     // to column depth, or pressure
 
     Real xn_base[NumSpec] = {smallx};
-    xn_base[io15] = problem_rp::Zcno / (1.0 + 70.621/122.266);
-    xn_base[io14] = problem_rp::Zcno - xn_base[io15];
-    xn_base[ihe4] = 1.0 - problem_rp::Zcno;
+    xn_base[io15] = problem_rp::Zcno() / (1.0 + 70.621/122.266);
+    xn_base[io14] = problem_rp::Zcno() - xn_base[io15];
+    xn_base[ihe4] = 1.0 - problem_rp::Zcno();
 
     // check if they sum to 1
     double sum{0.0};
@@ -147,7 +147,7 @@ AMREX_INLINE void init_1d()
     // Create a 1-d uniform grid that is identical to the mesh that we are
     // mapping onto, and then we want to force it into HSE on that mesh.
 
-    if (problem_rp::nx > NPTS_MODEL) {
+    if (problem_rp::nx() > NPTS_MODEL) {
         amrex::Error("too many zones requested -- increase NPTS_MODEL");
     }
 
@@ -159,12 +159,12 @@ AMREX_INLINE void init_1d()
 
     // compute the coordinates of the new gridded function
 
-    Real dCoord = (problem_rp::xmax - problem_rp::xmin) / static_cast<Real>(problem_rp::nx);
+    Real dCoord = (problem_rp::xmax() - problem_rp::xmin()) / static_cast<Real>(problem_rp::nx());
 
-    for (int i = 0; i < problem_rp::nx; ++i) {
-        xznl_hse(i) = problem_rp::xmin + (static_cast<Real>(i)) * dCoord;
-        xzn_hse(i) = problem_rp::xmin + (static_cast<Real>(i) + 0.5_rt) * dCoord;
-        xznr_hse(i) = problem_rp::xmin + (static_cast<Real>(i) + 1.0_rt) * dCoord;
+    for (int i = 0; i < problem_rp::nx(); ++i) {
+        xznl_hse(i) = problem_rp::xmin() + (static_cast<Real>(i)) * dCoord;
+        xzn_hse(i) = problem_rp::xmin() + (static_cast<Real>(i) + 0.5_rt) * dCoord;
+        xznr_hse(i) = problem_rp::xmin() + (static_cast<Real>(i) + 1.0_rt) * dCoord;
     }
 
     // put the model onto our new uniform grid
@@ -174,13 +174,13 @@ AMREX_INLINE void init_1d()
     // determine the conditions at the base
 
     eos_t eos_state;
-    eos_state.T = problem_rp::T_base;
+    eos_state.T = problem_rp::T_base();
     for (int n = 0; n < NumSpec; ++n) {
         eos_state.xn[n] = xn_base[n];
     }
 
     // We know the pressure (from y1) and the temperature
-    Real pres_base = -problem_rp::g_const * problem_rp::y1;
+    Real pres_base = -problem_rp::g_const() * problem_rp::y1();
 
     // However there is no (p,T) input option, so we need to iterate
     // to find the base density.
@@ -211,7 +211,7 @@ AMREX_INLINE void init_1d()
 
     // set an initial temperature profile and composition
 
-    for (int i = 0; i < problem_rp::nx; ++i) {
+    for (int i = 0; i < problem_rp::nx(); ++i) {
 
         // Make hyperbolic tangent transition between star and base
 
@@ -219,12 +219,12 @@ AMREX_INLINE void init_1d()
         for (int n = 0; n < NumSpec; ++n) {
             model_hse(i, ispec+n) = xn_star[n] +
                 0.5_rt * (xn_base[n] - xn_star[n]) *
-                (1.0_rt + std::tanh((xzn_hse(i) - (problem_rp::xmin + problem_rp::H_star - problem_rp::delta) + problem_rp::delta) / problem_rp::delta));
+                (1.0_rt + std::tanh((xzn_hse(i) - (problem_rp::xmin() + problem_rp::H_star() - problem_rp::delta()) + problem_rp::delta()) / problem_rp::delta()));
         }
 
         // Temperature
-        model_hse(i, itemp) = problem_rp::T_star + 0.5_rt * (problem_rp::T_base - problem_rp::T_star) *
-            (1.0_rt + std::tanh((xzn_hse(i) - (problem_rp::xmin + problem_rp::H_star - problem_rp::delta) + problem_rp::delta) / problem_rp::delta));
+        model_hse(i, itemp) = problem_rp::T_star() + 0.5_rt * (problem_rp::T_base() - problem_rp::T_star()) *
+            (1.0_rt + std::tanh((xzn_hse(i) - (problem_rp::xmin() + problem_rp::H_star() - problem_rp::delta()) + problem_rp::delta()) / problem_rp::delta()));
 
 
         // the density and pressure will be determined via HSE,
@@ -237,16 +237,16 @@ AMREX_INLINE void init_1d()
     // find the index of the base height
     int index_base = -1;
 
-    if (problem_rp::index_base_from_temp == 1) {
-        for (int i = 0; i < problem_rp::nx; ++i) {
-            if (model_hse(i, itemp) > 0.9995 * problem_rp::T_base) {
+    if (problem_rp::index_base_from_temp() == 1) {
+        for (int i = 0; i < problem_rp::nx(); ++i) {
+            if (model_hse(i, itemp) > 0.9995 * problem_rp::T_base()) {
                 index_base = i+1;
                 break;
             }
         }
     } else {
-        for (int i = 0; i < problem_rp::nx; ++i) {
-            if (xzn_hse(i) >= problem_rp::xmin + problem_rp::H_star + problem_rp::delta) {
+        for (int i = 0; i < problem_rp::nx(); ++i) {
+            if (xzn_hse(i) >= problem_rp::xmin() + problem_rp::H_star() + problem_rp::delta()) {
                 index_base = i+1;
                 break;
             }
@@ -273,7 +273,7 @@ AMREX_INLINE void init_1d()
 
     model_hse(index_base, ipres) = eos_state.p;
 
-    Real y_base = -1.*eos_state.p/problem_rp::g_const;
+    Real y_base = -1.*eos_state.p/problem_rp::g_const();
     std::cout << "Recovered base column depth y8 = " << y_base/1.e8 << std::endl;
 
 
@@ -296,7 +296,7 @@ AMREX_INLINE void init_1d()
     // We know which one is first
     Real current_T0 = eos_state.T;
     Real current_y0 = y_base;
-    Real current_del = problem_rp::del1;
+    Real current_del = problem_rp::del1();
 
     bool cross_y2 = false;
     bool cross_y3 = false;
@@ -304,7 +304,7 @@ AMREX_INLINE void init_1d()
 
     // Integrate up to the top of the model
 
-    for (int i = index_base+1; i < problem_rp::nx; ++i) {
+    for (int i = index_base+1; i < problem_rp::nx(); ++i) {
 
         Real delx = xzn_hse(i) - xzn_hse(i-1);
 
@@ -321,34 +321,34 @@ AMREX_INLINE void init_1d()
         for (int iter = 0; iter < MAX_ITER; ++iter) {
 
             if (fluff) {
-                dens_zone = problem_rp::low_density_cutoff;
-                temp_zone = problem_rp::T_lo;
+                dens_zone = problem_rp::low_density_cutoff();
+                temp_zone = problem_rp::T_lo();
 
                 // if here, assume we're at low column and X is constant
-                xn[ih1] = problem_rp::X0;
-                xn[ihe4] = 1.0 - problem_rp::X0 - problem_rp::Zcno;
+                xn[ih1] = problem_rp::X0();
+                xn[ihe4] = 1.0 - problem_rp::X0() - problem_rp::Zcno();
 
             } else {
 
                 p_want = model_hse(i-1, ipres) +
-                    delx * 0.5_rt * (dens_zone + model_hse(i-1, idens)) * problem_rp::g_const;
+                    delx * 0.5_rt * (dens_zone + model_hse(i-1, idens)) * problem_rp::g_const();
 
                 // The column depth determines both the temperature and hydrogen fraction
-                y_want = -p_want/problem_rp::g_const;
+                y_want = -p_want/problem_rp::g_const();
                 // std::cout << y_want << " " << current_del << std::endl;
 
                 temp_zone = current_T0 * pow(y_want/current_y0, current_del);
 
-                xn[ih1] = problem_rp::X0 * (1 - y_want/problem_rp::yd);
-                xn[ihe4] = 1.0 - problem_rp::Zcno - xn[ih1];
+                xn[ih1] = problem_rp::X0() * (1 - y_want/problem_rp::yd());
+                xn[ihe4] = 1.0 - problem_rp::Zcno() - xn[ih1];
                 if (xn[ih1] < 0) {
                     xn[ih1] = 0;
-                    xn[ihe4] = 1.0 - problem_rp::Zcno;
+                    xn[ihe4] = 1.0 - problem_rp::Zcno();
                 }
 
                 // set to isothermal if hit threshold
-                if (temp_zone < problem_rp::T_lo) {
-                    temp_zone = problem_rp::T_lo;
+                if (temp_zone < problem_rp::T_lo()) {
+                    temp_zone = problem_rp::T_lo();
                 }
 
                 // std::cout << "T=" << temp_zone << std::endl;
@@ -367,7 +367,7 @@ AMREX_INLINE void init_1d()
 
             Real dpd = eos_state.dpdr;
 
-            drho = (p_want - pres_zone) / (dpd - 0.5_rt * delx * problem_rp::g_const);
+            drho = (p_want - pres_zone) / (dpd - 0.5_rt * delx * problem_rp::g_const());
 
             dens_zone = amrex::max(0.9_rt * dens_zone,
                                     amrex::min(dens_zone + drho, 1.1_rt * dens_zone));
@@ -378,9 +378,9 @@ AMREX_INLINE void init_1d()
                 break;
             }
 
-            if (dens_zone <= problem_rp::low_density_cutoff) {
-                dens_zone = problem_rp::low_density_cutoff;
-                temp_zone = problem_rp::T_lo;
+            if (dens_zone <= problem_rp::low_density_cutoff()) {
+                dens_zone = problem_rp::low_density_cutoff();
+                temp_zone = problem_rp::T_lo();
                 converged_hse = true;
                 if (!fluff) {
                     std::cout << "Hit fluff at x=" << xzn_hse(i) << ", y=" << y_want << std::endl;
@@ -422,20 +422,20 @@ AMREX_INLINE void init_1d()
         model_hse(i+1,idens) = dens_zone;
 
         // Update the power-law
-        y_zone = -1*pres_zone/problem_rp::g_const;
+        y_zone = -1*pres_zone/problem_rp::g_const();
 
-        if ( !cross_y2 and y_zone < problem_rp::y2 ) {
+        if ( !cross_y2 and y_zone < problem_rp::y2() ) {
             current_T0 = temp_zone;
             current_y0 = y_zone;
-            current_del = problem_rp::del2;
+            current_del = problem_rp::del2();
             cross_y2 = true;
 
             std::cout << "crossed y2 at x=" << xzn_hse(i) << std::endl;
 
-        } else if ( !cross_y3 and y_zone < problem_rp::y3 ) {
+        } else if ( !cross_y3 and y_zone < problem_rp::y3() ) {
             current_T0 = temp_zone;
             current_y0 = y_zone;
-            current_del = problem_rp::del3;
+            current_del = problem_rp::del3();
             cross_y3 = true;
 
             std::cout << "crossed y3 at x=" << xzn_hse(i) << std::endl;
@@ -443,7 +443,7 @@ AMREX_INLINE void init_1d()
 
     }
 
-    std::cout << "top column depth y = " << -1.*pres_zone/problem_rp::g_const << std::endl;
+    std::cout << "top column depth y = " << -1.*pres_zone/problem_rp::g_const() << std::endl;
 
 
     // integrate down -- using the temperature profile defined above
@@ -479,7 +479,7 @@ AMREX_INLINE void init_1d()
             // HSE differencing
 
             p_want = model_hse(i+1, ipres) -
-                delx * 0.5_rt * (dens_zone + model_hse(i+1, idens)) * problem_rp::g_const;
+                delx * 0.5_rt * (dens_zone + model_hse(i+1, idens)) * problem_rp::g_const();
 
             // we will take the temperature already defined in model_hse
             // so we only need to zero:
@@ -500,7 +500,7 @@ AMREX_INLINE void init_1d()
 
             Real A = p_want - pres_zone;
 
-            drho = A / (dpd + 0.5_rt * delx * problem_rp::g_const);
+            drho = A / (dpd + 0.5_rt * delx * problem_rp::g_const());
 
             dens_zone = amrex::max(0.9_rt * dens_zone,
                                    amrex::min(dens_zone + drho, 1.1_rt * dens_zone));
@@ -545,15 +545,15 @@ AMREX_INLINE void init_1d()
     // auto deltastr = num_to_unitstring(delta);
     auto dxstr = num_to_unitstring(dCoord);
 
-    // std::string outfile = problem_rp::model_prefix + ".hse.tanh.delta_" + deltastr + ".dx_" + dxstr;
-    std::string outfile = problem_rp::model_prefix + "_" + dxstr + ".hse";
+    // std::string outfile = problem_rp::model_prefix() + ".hse.tanh.delta_" + deltastr + ".dx_" + dxstr;
+    std::string outfile = problem_rp::model_prefix() + "_" + dxstr + ".hse";
 
     std::string outfile2 = outfile + ".extras";
 
     std::ofstream of(outfile);
     std::ofstream of2(outfile2);
 
-    of << "# npts = " << problem_rp::nx << std::endl;
+    of << "# npts = " << problem_rp::nx() << std::endl;
     of << "# num of variables = " << nvar << std::endl;
     of << "# density" << std::endl;
     of << "# temperature" << std::endl;
@@ -563,7 +563,7 @@ AMREX_INLINE void init_1d()
         of << "# " << spec_names_cxx[n] << std::endl;
     }
 
-    for (int i = 0; i < problem_rp::nx; ++i) {
+    for (int i = 0; i < problem_rp::nx(); ++i) {
         of << std::setprecision(12) << std::setw(20) << xzn_hse(i) << " ";
         of << std::setprecision(12) << std::setw(20) << model_hse(i, idens) << " ";
         of << std::setprecision(12) << std::setw(20) << model_hse(i, itemp) << " ";
@@ -584,12 +584,12 @@ AMREX_INLINE void init_1d()
 
     // extras file
 
-    of2 << "# npts = " << problem_rp::nx << std::endl;
+    of2 << "# npts = " << problem_rp::nx() << std::endl;
     of2 << "# num of variables = " << 2 << std::endl;
     of2 << "# entropy" << std::endl;
     of2 << "# c_s" << std::endl;
 
-    for (int i = 0; i < problem_rp::nx; ++i) {
+    for (int i = 0; i < problem_rp::nx(); ++i) {
         eos_state.rho = model_hse(i, idens);
         eos_state.T = model_hse(i, itemp);
         for (int n = 0; n < NumSpec; ++n) {
@@ -607,14 +607,14 @@ AMREX_INLINE void init_1d()
 
     Real max_hse_error = -1.e30;
 
-    for (int i = 1; i < problem_rp::nx-1; ++i) {
+    for (int i = 1; i < problem_rp::nx()-1; ++i) {
 
         Real delx = xzn_hse(i) - xzn_hse(i-1);
 
         Real dpdr = (model_hse(i, ipres) - model_hse(i-1, ipres)) / delx;
-        Real rhog = 0.5_rt * (model_hse(i, idens) + model_hse(i-1, idens)) * problem_rp::g_const;
+        Real rhog = 0.5_rt * (model_hse(i, idens) + model_hse(i-1, idens)) * problem_rp::g_const();
 
-        if (dpdr != 0.0_rt && model_hse(i+1, idens) > problem_rp::low_density_cutoff) {
+        if (dpdr != 0.0_rt && model_hse(i+1, idens) > problem_rp::low_density_cutoff()) {
             max_hse_error = amrex::max(max_hse_error, std::abs(dpdr - rhog) / std::abs(dpdr));
         }
     }

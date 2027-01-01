@@ -1,7 +1,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
                             BaseState<Real>& p0, const int lev) {
@@ -30,13 +29,14 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
 
     // compute the pressure scale height (for an isothermal, ideal-gas
     // atmosphere)
-    Real H = pres_base / dens_base / amrex::Math::abs(grav_const);
+    Real H = problem_rp::pres_base() / problem_rp::dens_base() /
+             amrex::Math::abs(grav_const);
 
     eos_t eos_state;
 
     // for isentropic, we satisfy p ~ rho^gamma, but we'll need to get gamma
-    eos_state.rho = dens_base;
-    eos_state.p = pres_base;
+    eos_state.rho = problem_rp::dens_base();
+    eos_state.p = problem_rp::pres_base();
     for (auto comp = 0; comp < NumSpec; ++comp) {
         eos_state.xn[comp] = xn_zone[comp];
     }
@@ -46,13 +46,15 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
 
     eos(eos_input_rp, eos_state);
 
-    Real gamma_const = pres_base / (dens_base * eos_state.e) + 1.0;
+    Real gamma_const =
+        problem_rp::pres_base() / (problem_rp::dens_base() * eos_state.e) + 1.0;
 
-    p0_init_arr(lev, 0) = pres_base;
-    s0_init_arr(lev, 0, Rho) = dens_base;
-    s0_init_arr(lev, 0, RhoH) = dens_base * eos_state.h;
+    p0_init_arr(lev, 0) = problem_rp::pres_base();
+    s0_init_arr(lev, 0, Rho) = problem_rp::dens_base();
+    s0_init_arr(lev, 0, RhoH) = problem_rp::dens_base() * eos_state.h;
     for (auto comp = 0; comp < NumSpec; ++comp) {
-        s0_init_arr(lev, 0, FirstSpec + comp) = dens_base * xn_zone[comp];
+        s0_init_arr(lev, 0, FirstSpec + comp) =
+            problem_rp::dens_base() * xn_zone[comp];
     }
     s0_init_arr(lev, 0, Temp) = eos_state.T;
 
@@ -67,16 +69,17 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
         Real z = (Real(r) + 0.5) * base_geom.dr(lev);
 
         Real dens_zone = 0.0;
-        if (do_isentropic) {
+        if (problem_rp::do_isentropic()) {
             // we can integrate HSE with p = K rho^gamma analytically
             dens_zone =
-                dens_base * pow(grav_const * dens_base * (gamma_const - 1.0) *
-                                        (z - z0) / (gamma_const * pres_base) +
-                                    1.0,
-                                1.0 / (gamma_const - 1.0));
+                problem_rp::dens_base() *
+                pow(grav_const * problem_rp::dens_base() * (gamma_const - 1.0) *
+                            (z - z0) / (gamma_const * problem_rp::pres_base()) +
+                        1.0,
+                    1.0 / (gamma_const - 1.0));
         } else {
             // the density of an isothermal gamma-law atm is exponential
-            dens_zone = dens_base * exp(-z / H);
+            dens_zone = problem_rp::dens_base() * exp(-z / H);
         }
 
         s0_init_arr(lev, r, Rho) = dens_zone;

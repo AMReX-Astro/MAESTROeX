@@ -68,7 +68,7 @@ void main_main()
 {
     const int narg = amrex::command_argument_count();
 
-    std::string pltfile(diag_rp::plotfile);
+    std::string pltfile(diag_rp::plotfile());
 
     if (pltfile.empty()) {
         std::cout << "no plotfile specified" << std::endl;
@@ -543,7 +543,11 @@ int main (int argc, char* argv[])
 
     // initialize C++ Microphysics
 
-    eos_init(diag_rp::small_temp, diag_rp::small_dens);
+    auto small_temp = diag_rp::small_temp();
+    auto small_dens = diag_rp::small_dens();
+    eos_init(small_temp, small_dens);
+    diag_rp::set_small_temp(small_temp);
+    diag_rp::set_small_dens(small_dens);
     network_init();
 
     main_main();

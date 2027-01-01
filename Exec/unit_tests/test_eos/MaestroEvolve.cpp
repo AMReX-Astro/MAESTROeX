@@ -2,7 +2,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 // advance solution to final time
 void Maestro::Evolve() {
@@ -29,14 +28,17 @@ void Maestro::Evolve() {
         const auto ih1 = network_spec_index("hydrogen-1");
         const auto ihe4 = network_spec_index("helium-4");
 
-        const auto dlogrho = (std::log10(dens_max) - std::log10(dens_min)) /
+        const auto dlogrho = (std::log10(problem_rp::dens_max()) -
+                              std::log10(problem_rp::dens_min())) /
                              (dom_hi[0] - dom_lo[0]);
-        const auto dlogT = (std::log10(temp_max) - std::log10(temp_min)) /
+        const auto dlogT = (std::log10(problem_rp::temp_max()) -
+                            std::log10(problem_rp::temp_min())) /
                            (dom_hi[1] - dom_lo[1]);
-        const auto dmetal = metalicity_max / (dom_hi[2] - dom_lo[2]);
+        const auto dmetal =
+            problem_rp::metalicity_max() / (dom_hi[2] - dom_lo[2]);
 
-        const auto temp_min_l = temp_min;
-        const auto dens_min_l = dens_min;
+        const auto temp_min_l = problem_rp::temp_min();
+        const auto dens_min_l = problem_rp::dens_min();
 
 #ifdef _OPENMP
 #pragma omp parallel

@@ -2,7 +2,6 @@
 #include <extern_parameters.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
                             BaseState<Real>& p0_s, const int lev) {
@@ -30,19 +29,20 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
 
     eos_t eos_state;
 
-    eos_state.h = ambient_h;
-    eos_state.rho = ambient_dens;
+    eos_state.h = problem_rp::ambient_h();
+    eos_state.rho = problem_rp::ambient_dens();
     for (auto comp = 0; comp < NumSpec; ++comp) {
         eos_state.xn[comp] = 0.0;
     }
-    eos_state.xn[ihe4] = ambient_he4;
-    eos_state.xn[ic12] = ambient_c12;
-    eos_state.xn[ife56] = ambient_fe56;
+    eos_state.xn[ihe4] = problem_rp::ambient_he4();
+    eos_state.xn[ic12] = problem_rp::ambient_c12();
+    eos_state.xn[ife56] = problem_rp::ambient_fe56();
 
     eos(eos_input_rh, eos_state);
 
-    diffusion_coefficient =
-        const_conductivity / (eos_state.cp * ambient_dens);
+    problem_rp::set_diffusion_coefficient(
+        conductivity_rp::const_conductivity() /
+        (eos_state.cp * problem_rp::ambient_dens()));
 
     for (auto r = 0; r < base_geom.nr(n); ++r) {
         s0_init_arr(n, r, Rho) = eos_state.rho;
