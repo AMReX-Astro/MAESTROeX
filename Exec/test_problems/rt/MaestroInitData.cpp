@@ -1,7 +1,6 @@
 
 #include <Maestro.H>
 using namespace amrex;
-using namespace problem_rp;
 
 // prototype for perturbation function to be called on the
 // device (if USE_CUDA=TRUE)
@@ -45,10 +44,10 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
     });
 
     if (perturb_model) {
-        RealVector alpha(nmodes);
-        RealVector phi(nmodes);
+        RealVector alpha(problem_rp::nmodes());
+        RealVector phi(problem_rp::nmodes());
 
-        for (auto n = 1; n < nmodes; ++n) {
+        for (auto n = 1; n < problem_rp::nmodes(); ++n) {
             alpha[n] = 2.0 * amrex::Random() - 1.0;
             phi[n] = 2.0 * M_PI * amrex::Random();
         }
@@ -60,11 +59,11 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
         Real* AMREX_RESTRICT alpha_p = alpha.dataPtr();
         Real* AMREX_RESTRICT phi_p = phi.dataPtr();
 
-        const auto rho_1_loc = rho_1;
-        const auto rho_2_loc = rho_2;
-        const auto vel_amplitude_loc = vel_amplitude;
-        const auto vel_width_loc = vel_width;
-        const auto nmodes_loc = nmodes;
+        const auto rho_1_loc = problem_rp::rho_1();
+        const auto rho_2_loc = problem_rp::rho_2();
+        const auto vel_amplitude_loc = problem_rp::vel_amplitude();
+        const auto vel_width_loc = problem_rp::vel_width();
+        const auto nmodes_loc = problem_rp::nmodes();
 
         ParallelFor(tileBox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
             int r = AMREX_SPACEDIM == 2 ? j : k;

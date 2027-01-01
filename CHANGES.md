@@ -1,3 +1,9 @@
+# Unreleased
+
+  * Use Microphysics getters and host setters for problem and physics
+    parameters. Input keys are unchanged. Requires Microphysics 27.01
+    or a compatible version with AMReX-Astro/Microphysics#2173.
+
 # 25.02
 
   * CI fixes (#478, #481,#482)

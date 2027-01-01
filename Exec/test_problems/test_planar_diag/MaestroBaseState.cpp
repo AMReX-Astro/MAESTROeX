@@ -26,13 +26,15 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
     // calculate H or dens_base, as necessary
     Real H = 0.0;
 
-    if (use_p_dens_g && use_p_H_g) {
+    if (problem_rp::use_p_dens_g() && problem_rp::use_p_H_g()) {
         Abort("ERROR: use_p_dens_g AND use_p_H_g cannot both be true");
-    } else if (use_p_dens_g) {
-        H = pres_base / dens_base / amrex::Math::abs(grav_const);
-    } else if (use_p_H_g) {
-        H = scale_height;
-        dens_base = pres_base / H / amrex::Math::abs(grav_const);
+    } else if (problem_rp::use_p_dens_g()) {
+        H = problem_rp::pres_base() / problem_rp::dens_base() /
+            amrex::Math::abs(grav_const);
+    } else if (problem_rp::use_p_H_g()) {
+        H = problem_rp::scale_height();
+        problem_rp::set_dens_base(problem_rp::pres_base() / H /
+                                  amrex::Math::abs(grav_const));
     } else {
         Abort("ERROR: either use_p_dens_g or use_p_H_g must be true");
     }
@@ -47,8 +49,8 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
         0.5 * base_geom.dr(n);  // generic "z", actually 2d/3d agnostic
 
     // set p0 and rho0 based on analytical value at the cc coord
-    p0_init_arr(n, 0) = pres_base * exp(-z0 / H);
-    s0_init_arr(n, 0, Rho) = dens_base * exp(-z0 / H);
+    p0_init_arr(n, 0) = problem_rp::pres_base() * exp(-z0 / H);
+    s0_init_arr(n, 0, Rho) = problem_rp::dens_base() * exp(-z0 / H);
 
     eos_t eos_state;
 
@@ -62,9 +64,10 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
     eos(eos_input_rp, eos_state);  // (rho, p) --> T, h
 
     // set other base vars
-    s0_init_arr(n, 0, RhoH) = dens_base * eos_state.h;
+    s0_init_arr(n, 0, RhoH) = problem_rp::dens_base() * eos_state.h;
     for (auto comp = 0; comp < NumSpec; ++comp) {
-        s0_init_arr(n, 0, FirstSpec + comp) = dens_base * xn_zone[comp];
+        s0_init_arr(n, 0, FirstSpec + comp) =
+            problem_rp::dens_base() * xn_zone[comp];
     }
     s0_init_arr(n, 0, Temp) = eos_state.T;
 
@@ -73,7 +76,7 @@ void Maestro::InitBaseState(BaseState<Real>& rho0_s, BaseState<Real>& rhoh0_s,
         Real z = (Real(r) + 0.5) * base_geom.dr(n);
 
         // set rho analytically
-        Real dens_zone = dens_base * exp(-z / H);
+        Real dens_zone = problem_rp::dens_base() * exp(-z / H);
         // needs to be set before pressure
         s0_init_arr(n, r, Rho) = dens_zone;
 

@@ -2,7 +2,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::EstDt() {
     // timer for profiling
@@ -74,12 +73,13 @@ void Maestro::EstDt() {
 
                 // calculate the timestep
                 for (auto i = 0; i < AMREX_SPACEDIM; ++i) {
-                    dt_grid = amrex::min(dt_grid,
-                                         dx[i] * dx[i] / diffusion_coefficient);
+                    dt_grid = amrex::min(
+                        dt_grid,
+                        dx[i] * dx[i] / problem_rp::diffusion_coefficient());
                 }
             }
 
-            dt_lev = amrex::min(dt_lev, dt_mult_factor * dt_grid);
+            dt_lev = amrex::min(dt_lev, problem_rp::dt_mult_factor() * dt_grid);
         }  //end openmp
 
         // find the smallest dt over all processors
@@ -164,12 +164,13 @@ void Maestro::FirstDt() {
 
                 // local variables
                 for (auto i = 0; i < AMREX_SPACEDIM; ++i) {
-                    dt_grid = amrex::min(dt_grid,
-                                         dx[i] * dx[i] / diffusion_coefficient);
+                    dt_grid = amrex::min(
+                        dt_grid,
+                        dx[i] * dx[i] / problem_rp::diffusion_coefficient());
                 }
             }
 
-            dt_lev = amrex::min(dt_lev, dt_mult_factor * dt_grid);
+            dt_lev = amrex::min(dt_lev, problem_rp::dt_mult_factor() * dt_grid);
         }  // end openmp
 
         // find the smallest dt over all processors

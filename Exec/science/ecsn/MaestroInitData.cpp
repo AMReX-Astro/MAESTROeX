@@ -1,7 +1,6 @@
 
 #include <Maestro.H>
 using namespace amrex;
-using namespace problem_rp;
 
 // initializes data on a specific level
 void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
@@ -155,10 +154,10 @@ void Maestro::InitLevelDataSphr(const int lev, const Real time, MultiFab& scal,
 
         const auto center_p = center;
 
-        const auto velpert_scale_loc = velpert_scale;
-        const auto velpert_amplitude_loc = velpert_amplitude;
-        const auto velpert_steep_loc = velpert_steep;
-        const auto velpert_radius_loc = velpert_radius;
+        const auto velpert_scale_loc = problem_rp::velpert_scale();
+        const auto velpert_amplitude_loc = problem_rp::velpert_amplitude();
+        const auto velpert_steep_loc = problem_rp::velpert_steep();
+        const auto velpert_radius_loc = problem_rp::velpert_radius();
 
         // now do the big loop over all the points in the domain
         ParallelFor(tileBox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {

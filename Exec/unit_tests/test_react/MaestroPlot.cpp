@@ -6,7 +6,6 @@
 #include <unistd.h>  // getcwd
 
 using namespace amrex;
-using namespace problem_rp;
 
 // write plotfile to disk
 void Maestro::WritePlotFile(const int step, const Real t_in, const Real dt_in,
@@ -27,15 +26,15 @@ void Maestro::WritePlotFile(const int step, const Real t_in, const Real dt_in,
     // get the run prefix
 
     if (step == -1) {
-        plotfilename = run_prefix + "model1";
+        plotfilename = problem_rp::run_prefix() + "model1";
     } else if (step == -2) {
-        plotfilename = run_prefix + "model2";
+        plotfilename = problem_rp::run_prefix() + "model2";
     } else if (step == -3) {
-        plotfilename = run_prefix + "model3";
+        plotfilename = problem_rp::run_prefix() + "model3";
     } else if (step == -4) {
-        plotfilename = run_prefix + "model4";
+        plotfilename = problem_rp::run_prefix() + "model4";
     } else {
-        plotfilename = run_prefix + plot_base_name;
+        plotfilename = problem_rp::run_prefix() + plot_base_name;
         PlotFileName(step, &plotfilename);
     }
 
@@ -167,7 +166,7 @@ Vector<const MultiFab*> Maestro::PlotFileMF(
 }
 
 // set plotfile variable names
-Vector<std::string> Maestro::PlotFileVarNames(int* nPlot) const {
+Vector<std::string> Maestro::PlotFileVarNames(int* nPlot) {
     // timer for profiling
     BL_PROFILE_VAR("Maestro::PlotFileVarNames()", PlotFileVarNames);
 

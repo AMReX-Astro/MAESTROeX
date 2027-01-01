@@ -2,7 +2,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 // advance a single level for a single time step, updates flux registers
 void Maestro::AdvanceTimeStep(bool is_initIter) {
@@ -85,11 +84,11 @@ void Maestro::AdvanceTimeStep(bool is_initIter) {
 
     Hext_bar.setVal(0.0);
 
-    if (prob_type == 1) {
-        if (t_old <= heating_time) {
+    if (problem_rp::prob_type() == 1) {
+        if (t_old <= problem_rp::heating_time()) {
             Real fac;
-            if ((t_old + dt) > heating_time) {
-                fac = (heating_time - t_old) / dt;
+            if ((t_old + dt) > problem_rp::heating_time()) {
+                fac = (problem_rp::heating_time() - t_old) / dt;
             } else {
                 fac = 1.0;
             }
@@ -99,25 +98,27 @@ void Maestro::AdvanceTimeStep(bool is_initIter) {
                     if (!spherical) {
                         // plane-parallel -- do the heating term in paper II (section 4)
                         Hext_bar_arr(n, r) =
-                            fac * heating_peak *
-                            std::exp(
-                                -((base_geom.r_cc_loc(n, r) - heating_rad) *
-                                  (base_geom.r_cc_loc(n, r) - heating_rad)) /
-                                heating_sigma);
+                            fac * problem_rp::heating_peak() *
+                            std::exp(-((base_geom.r_cc_loc(n, r) -
+                                        problem_rp::heating_rad()) *
+                                       (base_geom.r_cc_loc(n, r) -
+                                        problem_rp::heating_rad())) /
+                                     problem_rp::heating_sigma());
                     } else {
                         // spherical -- lower amplitude heating term
                         Hext_bar_arr(n, r) =
-                            fac * heating_peak *
-                            std::exp(
-                                -((base_geom.r_cc_loc(n, r) - heating_rad) *
-                                  (base_geom.r_cc_loc(n, r) - heating_rad)) /
-                                heating_sigma);
+                            fac * problem_rp::heating_peak() *
+                            std::exp(-((base_geom.r_cc_loc(n, r) -
+                                        problem_rp::heating_rad()) *
+                                       (base_geom.r_cc_loc(n, r) -
+                                        problem_rp::heating_rad())) /
+                                     problem_rp::heating_sigma());
                     }
                 }
             }
         }
 
-    } else if (prob_type == 2) {
+    } else if (problem_rp::prob_type() == 2) {
         // analytic heating modeling CNO cycle
 
         const auto h1_comp = network_spec_index("hydrogen-1");
@@ -148,14 +149,14 @@ void Maestro::AdvanceTimeStep(bool is_initIter) {
             }
         }
 
-    } else if (prob_type == 3) {
+    } else if (problem_rp::prob_type() == 3) {
         const auto he4_comp = network_spec_index("helium-4");
 
         // off-center heating for sub_chandra
-        if (t_old <= heating_time) {
+        if (t_old <= problem_rp::heating_time()) {
             Real fac;
-            if ((t_old + dt) > heating_time) {
-                fac = (heating_time - t_old) / dt;
+            if ((t_old + dt) > problem_rp::heating_time()) {
+                fac = (problem_rp::heating_time() - t_old) / dt;
             } else {
                 fac = 1.0;
             }
@@ -166,19 +167,22 @@ void Maestro::AdvanceTimeStep(bool is_initIter) {
                         // Abort("ERROR: heating not supported")
 
                         Hext_bar_arr(n, r) =
-                            fac * heating_peak *
-                            std::exp(
-                                -((base_geom.r_cc_loc(n, r) - heating_rad) *
-                                  (base_geom.r_cc_loc(n, r) - heating_rad)) /
-                                heating_sigma);
+                            fac * problem_rp::heating_peak() *
+                            std::exp(-((base_geom.r_cc_loc(n, r) -
+                                        problem_rp::heating_rad()) *
+                                       (base_geom.r_cc_loc(n, r) -
+                                        problem_rp::heating_rad())) /
+                                     problem_rp::heating_sigma());
                     } else {
                         // spherical -- lower amplitude heating term
                         Hext_bar_arr(n, r) =
-                            fac * heating_peak *
-                            std::exp(
-                                -((base_geom.r_cc_loc(n, r) - heating_rad) *
-                                  (base_geom.r_cc_loc(n, r) - heating_rad)) /
-                                (heating_sigma * heating_sigma));
+                            fac * problem_rp::heating_peak() *
+                            std::exp(-((base_geom.r_cc_loc(n, r) -
+                                        problem_rp::heating_rad()) *
+                                       (base_geom.r_cc_loc(n, r) -
+                                        problem_rp::heating_rad())) /
+                                     (problem_rp::heating_sigma() *
+                                      problem_rp::heating_sigma()));
 
                         // only heat if there is He-4
                         Hext_bar_arr(n, r) *=
@@ -188,13 +192,13 @@ void Maestro::AdvanceTimeStep(bool is_initIter) {
             }
         }
 
-    } else if (prob_type == 4) {
+    } else if (problem_rp::prob_type() == 4) {
         // Apply both heating and cooling for an Urca process
 
-        if (t_old <= heating_time) {
+        if (t_old <= problem_rp::heating_time()) {
             Real fac;
-            if ((t_old + dt) > heating_time) {
-                fac = (heating_time - t_old) / dt;
+            if ((t_old + dt) > problem_rp::heating_time()) {
+                fac = (problem_rp::heating_time() - t_old) / dt;
             } else {
                 fac = 1.0;
             }
@@ -205,42 +209,42 @@ void Maestro::AdvanceTimeStep(bool is_initIter) {
                         // plane-parallel -- do the heating term in paper II (section 4)
                         // plus a similar cooling term for Urca
                         Hext_bar_arr(n, r) =
-                            fac * (heating_peak *
+                            fac * (problem_rp::heating_peak() *
                                        std::exp(-((base_geom.r_cc_loc(n, r) -
-                                                   heating_rad) *
+                                                   problem_rp::heating_rad()) *
                                                   (base_geom.r_cc_loc(n, r) -
-                                                   heating_rad)) /
-                                                heating_sigma) +
-                                   cooling_peak *
+                                                   problem_rp::heating_rad())) /
+                                                problem_rp::heating_sigma()) +
+                                   problem_rp::cooling_peak() *
                                        std::exp(-((base_geom.r_cc_loc(n, r) -
-                                                   cooling_rad) *
+                                                   problem_rp::cooling_rad()) *
                                                   (base_geom.r_cc_loc(n, r) -
-                                                   cooling_rad)) /
-                                                cooling_sigma));
+                                                   problem_rp::cooling_rad())) /
+                                                problem_rp::cooling_sigma()));
 
                     } else {
                         // spherical -- lower amplitude heating/cooling term
                         Hext_bar_arr(n, r) =
-                            fac * (heating_peak *
+                            fac * (problem_rp::heating_peak() *
                                        std::exp(-((base_geom.r_cc_loc(n, r) -
-                                                   heating_rad) *
+                                                   problem_rp::heating_rad()) *
                                                   (base_geom.r_cc_loc(n, r) -
-                                                   heating_rad)) /
-                                                heating_sigma) +
-                                   cooling_peak *
+                                                   problem_rp::heating_rad())) /
+                                                problem_rp::heating_sigma()) +
+                                   problem_rp::cooling_peak() *
                                        std::exp(-((base_geom.r_cc_loc(n, r) -
-                                                   cooling_rad) *
+                                                   problem_rp::cooling_rad()) *
                                                   (base_geom.r_cc_loc(n, r) -
-                                                   cooling_rad)) /
-                                                cooling_sigma));
+                                                   problem_rp::cooling_rad())) /
+                                                problem_rp::cooling_sigma()));
                     }
                 }
             }
         }
 
     } else {
-        Print() << "ERROR: " << prob_type << " prob_type not yet supported."
-                << std::endl;
+        Print() << "ERROR: " << problem_rp::prob_type()
+                << " prob_type not yet supported." << std::endl;
         Abort();
     }
 

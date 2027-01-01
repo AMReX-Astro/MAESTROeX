@@ -2,7 +2,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 // advance solution to final time
 void Maestro::Evolve() {
@@ -63,10 +62,10 @@ void Maestro::Evolve() {
             const auto center_p = center;
             const Array4<Real> analytic_arr = analytic[lev].array(mfi);
 
-            const auto peak_h_loc = peak_h;
-            const auto ambient_h_loc = ambient_h;
-            const auto t0_loc = t0;
-            const auto diff_coeff = diffusion_coefficient;
+            const auto peak_h_loc = problem_rp::peak_h();
+            const auto ambient_h_loc = problem_rp::ambient_h();
+            const auto t0_loc = problem_rp::t0();
+            const auto diff_coeff = problem_rp::diffusion_coefficient();
 
             ParallelFor(tileBox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
                 const auto x =
@@ -78,7 +77,8 @@ void Maestro::Evolve() {
 
                 analytic_arr(i, j, k) =
                     (peak_h_loc - ambient_h_loc) * (t0_loc / (t_new + t0_loc)) *
-                        std::exp(-dist2 / (4.0 * diff_coeff * (t_new + t0))) +
+                        std::exp(-dist2 /
+                                 (4.0 * diff_coeff * (t_new + t0_loc))) +
                     ambient_h_loc;
             });
         }
@@ -139,10 +139,10 @@ void Maestro::Evolve() {
                 const auto center_p = center;
                 const Array4<Real> analytic_arr = analytic[lev].array(mfi);
 
-                const auto peak_h_loc = peak_h;
-                const auto ambient_h_loc = ambient_h;
-                const auto t0_loc = t0;
-                const auto diff_coeff = diffusion_coefficient;
+                const auto peak_h_loc = problem_rp::peak_h();
+                const auto ambient_h_loc = problem_rp::ambient_h();
+                const auto t0_loc = problem_rp::t0();
+                const auto diff_coeff = problem_rp::diffusion_coefficient();
 
                 ParallelFor(tileBox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
                     const auto x =
@@ -156,7 +156,7 @@ void Maestro::Evolve() {
                         (peak_h_loc - ambient_h_loc) *
                             (t0_loc / (t_new + t0_loc)) *
                             std::exp(-dist2 /
-                                     (4.0 * diff_coeff * (t_new + t0))) +
+                                     (4.0 * diff_coeff * (t_new + t0_loc))) +
                         ambient_h_loc;
                 });
 
@@ -191,7 +191,7 @@ void Maestro::Evolve() {
         }
 
         t_old = t_new;
-        p0_old = p0_new;
+        p0_old.copy(p0_new);
 
         // fill the mfs for the next timestep by switching pointers
         for (int lev = 0; lev <= finest_level; ++lev) {

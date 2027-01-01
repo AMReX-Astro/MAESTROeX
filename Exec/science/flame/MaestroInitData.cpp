@@ -1,7 +1,6 @@
 
 #include <Maestro.H>
 using namespace amrex;
-using namespace problem_rp;
 
 // initializes data on a specific level
 void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
@@ -11,7 +10,7 @@ void Maestro::InitLevelData(const int lev, const Real time, const MFIter& mfi,
 
     const auto tileBox = mfi.tilebox();
 
-    const auto vel_fuel_loc = vel_fuel;
+    const auto vel_fuel_loc = problem_rp::vel_fuel();
 
     // initialize velocity
     ParallelFor(tileBox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {

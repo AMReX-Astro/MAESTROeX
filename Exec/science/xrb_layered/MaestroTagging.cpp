@@ -57,12 +57,13 @@ void Maestro::StateError(TagBoxArray& tags, const MultiFab& state_mf,
     const Real dr_lev = base_geom.dr(lev);
 
     // Tag based on height
-    if (problem_rp::do_height_based_refinement) {
+    if (problem_rp::do_height_based_refinement()) {
         ParallelFor(tileBox, [=] AMREX_GPU_DEVICE(int i, int j, int k) {
             int r = AMREX_SPACEDIM == 2 ? j : k;
             Real height = (Real(r) + 0.5) * dr_lev;
 
-            if (height > problem_rp::height_refine_bottom && height < problem_rp::height_refine_top) {
+            if (height > problem_rp::height_refine_bottom() &&
+                height < problem_rp::height_refine_top()) {
                 tag(i, j, k) = TagBox::SET;
                 tag_array_p[lev + max_lev * r] = TagBox::SET;
             }

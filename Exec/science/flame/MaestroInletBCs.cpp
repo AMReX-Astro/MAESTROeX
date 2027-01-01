@@ -3,7 +3,6 @@
 #include <MaestroInletBCs.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 Real InletBCs::INLET_RHO;
 Real InletBCs::INLET_RHOH;
@@ -36,23 +35,24 @@ void Maestro::SetInletBCs() {
 
     eos_t eos_state;
 
-    eos_state.rho = dens_fuel;
-    eos_state.T = temp_fuel;
+    eos_state.rho = problem_rp::dens_fuel();
+    eos_state.T = problem_rp::temp_fuel();
 
     for (auto comp = 0; comp < NumSpec; ++comp) {
         eos_state.xn[comp] = 0.0;
     }
-    eos_state.xn[ic12] = xc12_fuel;
-    eos_state.xn[io16] = 1.0 - xc12_fuel;
+    eos_state.xn[ic12] = problem_rp::xc12_fuel();
+    eos_state.xn[io16] = 1.0 - problem_rp::xc12_fuel();
 
     eos(eos_input_rt, eos_state);
 
-    InletBCs::INLET_RHO = dens_fuel;
-    InletBCs::INLET_RHOH = dens_fuel * eos_state.h;
-    InletBCs::INLET_TEMP = temp_fuel;
+    InletBCs::INLET_RHO = problem_rp::dens_fuel();
+    InletBCs::INLET_RHOH = problem_rp::dens_fuel() * eos_state.h;
+    InletBCs::INLET_TEMP = problem_rp::temp_fuel();
     InletBCs::INLET_RHOX.resize(NumSpec);
     for (auto comp = 0; comp < NumSpec; ++comp) {
-        InletBCs::INLET_RHOX[comp] = dens_fuel * eos_state.xn[comp];
+        InletBCs::INLET_RHOX[comp] =
+            problem_rp::dens_fuel() * eos_state.xn[comp];
     }
-    InletBCs::INLET_VEL = vel_fuel;
+    InletBCs::INLET_VEL = problem_rp::vel_fuel();
 }

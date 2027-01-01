@@ -53,9 +53,13 @@ main (int   argc,
 
   // initialize C++ Microphysics
 
-  eos_init(problem_rp::small_temp, problem_rp::small_dens);
+  auto small_temp = problem_rp::small_temp();
+  auto small_dens = problem_rp::small_dens();
+  eos_init(small_temp, small_dens);
+  problem_rp::set_small_temp(small_temp);
+  problem_rp::set_small_dens(small_dens);
 
-  if (problem_rp::add_carbon) {
+  if (problem_rp::add_carbon()) {
     init_1d_carbon();
   } else {
     init_1d();

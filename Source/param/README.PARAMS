@@ -29,6 +29,7 @@ meth_params.F90    -- contains all variables marked with "need_in_Fortran" in
                       We call "set_method_params" to set the fortran-specific parameters.
                       We "use meth_params_module" in fortran routines where we need them.
 
-During compile time, the make system calls write_probin.py and uses extern_probin.template
-to figure out what runtime parameters are needed based on the microphysics you have 
-chosen.  The script generates a module in the file extern.f90 in the build directory.
+The build calls Microphysics's write_probin.py for the selected physics
+packages and the problem's _parameters file. It generates extern_parameters.H
+and extern_parameters.cpp. Read a problem parameter with problem_rp::name()
+and update it on the host with problem_rp::set_name(value).

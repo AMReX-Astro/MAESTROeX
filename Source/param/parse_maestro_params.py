@@ -127,6 +127,20 @@ def read_param_file(infile):
 
     return params
 
+def write_declarations(out, params, ifdefs, *, with_extern=False):
+    """Declare MAESTROeX's own parameters, keeping numeric values GPU accessible."""
+    prefix = "extern " if with_extern else ""
+    for ifdef in ifdefs:
+        if ifdef is not None:
+            out.write(f"#ifdef {ifdef}\n")
+        for p in params:
+            if p.ifdef == ifdef:
+                managed = "" if p.dtype == "string" else "AMREX_GPU_MANAGED "
+                out.write(f"{prefix}{managed}{p.get_cxx_decl()} {p.cpp_var_name};\n")
+        if ifdef is not None:
+            out.write("#endif\n")
+
+
 def write_headers_and_source(params, out_directory):
 
     # output
@@ -153,15 +167,7 @@ def write_headers_and_source(params, out_directory):
         cp.write("\n")
         cp.write(f"namespace {nm} {{\n")
 
-        for ifdef in ifdefs:
-            if ifdef is None:
-                for p in [q for q in params_nm if q.ifdef is None]:
-                    cp.write(p.get_declare_string(with_extern=True))
-            else:
-                cp.write(f"#ifdef {ifdef}\n")
-                for p in [q for q in params_nm if q.ifdef == ifdef]:
-                    cp.write(p.get_declare_string(with_extern=True))
-                cp.write("#endif\n")
+        write_declarations(cp, params_nm, ifdefs, with_extern=True)
         cp.write("}\n\n")
         cp.write("#endif\n")
         cp.close()
@@ -229,15 +235,7 @@ def write_headers_and_source(params, out_directory):
 
         pf.write(f"namespace {nm} {{\n")
 
-        for ifdef in ifdefs:
-            if ifdef is None:
-                for p in [q for q in params_nm if q.ifdef is None]:
-                    pf.write(p.get_declare_string())
-            else:
-                pf.write(f"#ifdef {ifdef}\n")
-                for p in [q for q in params_nm if q.ifdef == ifdef]:
-                    pf.write(p.get_declare_string())
-                pf.write("#endif\n")
+        write_declarations(pf, params_nm, ifdefs)
         pf.write("}\n\n")
 
     pf.close()

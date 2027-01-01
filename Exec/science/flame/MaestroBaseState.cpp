@@ -1,7 +1,6 @@
 #include <Maestro.H>
 
 using namespace amrex;
-using namespace problem_rp;
 
 void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
                             BaseState<Real>& p0, const int lev) {
@@ -9,8 +8,8 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
     BL_PROFILE_VAR("Maestro::InitBaseState()", InitBaseState);
 
     // sanity check
-    if (dens_fuel < base_cutoff_density ||
-        dens_fuel < anelastic_cutoff_density) {
+    if (problem_rp::dens_fuel() < base_cutoff_density ||
+        problem_rp::dens_fuel() < anelastic_cutoff_density) {
         Abort(
             "ERROR: ERROR: fuel density < (base_cutoff_density or "
             "anelastic_cutoff_density)");
@@ -49,11 +48,11 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
     eos_t eos_state;
 
     // fuel
-    xn_fuel[ic12] = xc12_fuel;
-    xn_fuel[io16] = 1.0 - xc12_fuel;
+    xn_fuel[ic12] = problem_rp::xc12_fuel();
+    xn_fuel[io16] = 1.0 - problem_rp::xc12_fuel();
 
-    eos_state.rho = dens_fuel;
-    eos_state.T = temp_fuel;
+    eos_state.rho = problem_rp::dens_fuel();
+    eos_state.T = problem_rp::temp_fuel();
     for (auto comp = 0; comp < NumSpec; ++comp) {
         eos_state.xn[comp] = xn_fuel[comp];
     }
@@ -62,14 +61,14 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
 
     // note: p_ambient should be = p0_init
     Real p_ambient = eos_state.p;
-    Real rhoh_fuel = dens_fuel * eos_state.h;
+    Real rhoh_fuel = problem_rp::dens_fuel() * eos_state.h;
 
     // ash
-    xn_ash[io16] = 1.0 - xc12_fuel;
-    xn_ash[img24] = xc12_fuel;
+    xn_ash[io16] = 1.0 - problem_rp::xc12_fuel();
+    xn_ash[img24] = problem_rp::xc12_fuel();
 
-    eos_state.rho = dens_fuel;  // initial guess
-    eos_state.T = temp_ash;
+    eos_state.rho = problem_rp::dens_fuel();  // initial guess
+    eos_state.T = problem_rp::temp_ash();
     for (auto comp = 0; comp < NumSpec; ++comp) {
         eos_state.xn[comp] = xn_ash[comp];
     }
@@ -93,13 +92,14 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
         Real rloc = geom[lev].ProbLo(AMREX_SPACEDIM - 1) +
                     (Real(r) + 0.5) * base_geom.dr(n);
 
-        if (rloc <
-            geom[lev].ProbLo(AMREX_SPACEDIM - 1) + interface_pos_frac * rlen) {
+        if (rloc < geom[lev].ProbLo(AMREX_SPACEDIM - 1) +
+                       problem_rp::interface_pos_frac() * rlen) {
             // fuel
-            s0_init_arr(n, r, Rho) = dens_fuel;
+            s0_init_arr(n, r, Rho) = problem_rp::dens_fuel();
             s0_init_arr(n, r, RhoH) = rhoh_fuel;
             for (auto comp = 0; comp < NumSpec; ++comp) {
-                s0_init_arr(n, r, FirstSpec + comp) = dens_fuel * xn_fuel[comp];
+                s0_init_arr(n, r, FirstSpec + comp) =
+                    problem_rp::dens_fuel() * xn_fuel[comp];
             }
 
         } else {
@@ -107,17 +107,18 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
             s0_init_arr(n, r, Rho) = dens_ash;
             s0_init_arr(n, r, RhoH) = rhoh_ash;
             for (auto comp = 0; comp < NumSpec; ++comp) {
-                s0_init_arr(n, r, FirstSpec + comp) = dens_fuel * xn_ash[comp];
+                s0_init_arr(n, r, FirstSpec + comp) =
+                    problem_rp::dens_fuel() * xn_ash[comp];
             }
         }
 
         // give the temperature a smooth profile
         s0_init_arr(n, r, Temp) =
-            temp_fuel +
-            (temp_ash - temp_fuel) * 0.5 *
+            problem_rp::temp_fuel() +
+            (problem_rp::temp_ash() - problem_rp::temp_fuel()) * 0.5 *
                 (1.0 + tanh((rloc - (geom[lev].ProbLo(AMREX_SPACEDIM - 1) +
-                                     interface_pos_frac * rlen)) /
-                            (smooth_len_frac * rlen)));
+                                     problem_rp::interface_pos_frac() * rlen)) /
+                            (problem_rp::smooth_len_frac() * rlen)));
 
         // give the carbon mass fraction a smooth profile too
         RealVector xn_smooth(NumSpec, 0.0);
@@ -126,8 +127,8 @@ void Maestro::InitBaseState(BaseState<Real>& rho0, BaseState<Real>& rhoh0,
             xn_fuel[ic12] +
             (xn_ash[ic12] - xn_fuel[ic12]) * 0.5 *
                 (1.0 + tanh((rloc - (geom[lev].ProbLo(AMREX_SPACEDIM - 1) +
-                                     interface_pos_frac * rlen)) /
-                            (smooth_len_frac * rlen)));
+                                     problem_rp::interface_pos_frac() * rlen)) /
+                            (problem_rp::smooth_len_frac() * rlen)));
 
         xn_smooth[io16] = xn_fuel[io16];
         xn_smooth[img24] = 1.0 - xn_smooth[ic12] - xn_smooth[io16];

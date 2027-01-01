@@ -3,7 +3,6 @@
 #include <actual_network.H>
 #include <network_properties.H>
 using namespace amrex;
-using namespace problem_rp;
 
 // prototype for perturbation function to be called on the
 // device (if USE_CUDA=TRUE)
@@ -295,37 +294,37 @@ void Perturb(const Real p0_init, const Real* s0, Real* perturbations,
     Real x1 = 5.0e7;
     Real y1 = 6.5e7;
     Real r1 = std::sqrt((x - x1) * (x - x1) + (y - y1) * (y - y1)) /
-              (2.5e6 * pert_rad_factor);
+              (2.5e6 * problem_rp::pert_rad_factor());
 
     Real x2 = 1.2e8;
     Real y2 = 8.5e7;
     Real r2 = std::sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2)) /
-              (2.5e6 * pert_rad_factor);
+              (2.5e6 * problem_rp::pert_rad_factor());
 
     Real x3 = 2.0e8;
     Real y3 = 7.5e7;
     Real r3 = std::sqrt((x - x3) * (x - x3) + (y - y3) * (y - y3)) /
-              (2.5e6 * pert_rad_factor);
+              (2.5e6 * problem_rp::pert_rad_factor());
 
     // this is a tiny bubble for inputs_2d_smalldomain
     Real x4 = 0.5;
     Real y4 = 85218750.25;
     Real r4 = std::sqrt((x - x4) * (x - x4) + (y - y4) * (y - y4)) /
-              (2.5e-2 * pert_rad_factor);
+              (2.5e-2 * problem_rp::pert_rad_factor());
 
     Real temp = 0.0;
 
-    if (do_small_domain) {
-        temp = t0 *
-               (1.0 + pert_temp_factor * (0.150 * (1.0 + std::tanh(2.0 - r1)) +
-                                          0.300 * (1.0 + std::tanh(2.0 - r2)) +
-                                          0.225 * (1.0 + std::tanh(2.0 - r3)) +
-                                          0.300 * (1.0 + std::tanh(2.0 - r4))));
+    if (problem_rp::do_small_domain()) {
+        temp = t0 * (1.0 + problem_rp::pert_temp_factor() *
+                               (0.150 * (1.0 + std::tanh(2.0 - r1)) +
+                                0.300 * (1.0 + std::tanh(2.0 - r2)) +
+                                0.225 * (1.0 + std::tanh(2.0 - r3)) +
+                                0.300 * (1.0 + std::tanh(2.0 - r4))));
     } else {
-        temp = t0 *
-               (1.0 + pert_temp_factor * (0.150 * (1.0 + std::tanh(2.0 - r1)) +
-                                          0.300 * (1.0 + std::tanh(2.0 - r2)) +
-                                          0.225 * (1.0 + std::tanh(2.0 - r3))));
+        temp = t0 * (1.0 + problem_rp::pert_temp_factor() *
+                               (0.150 * (1.0 + std::tanh(2.0 - r1)) +
+                                0.300 * (1.0 + std::tanh(2.0 - r2)) +
+                                0.225 * (1.0 + std::tanh(2.0 - r3))));
     }
 
 #else
